@@ -48,7 +48,7 @@ pdf-tools/
 ├── README.md
 ├── STATE.md
 ├── backend/
-│   ├── Dockerfile                    # python:3.12-slim + LibreOffice + fontconfig
+│   ├── Dockerfile                    # python:3.15-slim + LibreOffice + fontconfig
 │   ├── pyproject.toml, uv.lock       # deps (uv)
 │   └── app/
 │       ├── main.py                   # routers organize/modify/security/forms/convert/ai

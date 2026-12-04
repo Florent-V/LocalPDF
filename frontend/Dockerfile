@@ -8,6 +8,8 @@ RUN pnpm run generate
 
 # Static files only: no Node at runtime. The dev stack stops at the `build` stage.
 FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+# `apk upgrade` picks up Alpine security fixes newer than the pinned base image.
+RUN apk upgrade --no-cache
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /app/.output/public /srv
 # Unprivileged: port 8080, Caddy's state in /tmp

@@ -1,4 +1,4 @@
-FROM python:3.12.16-slim-trixie@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+FROM python:3.15.2-slim-trixie@sha256:65a65fc7b30b06cb6df4930fd4650697cb23f4c2698ab81fc87e4b031bc36928
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -8,6 +8,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH"
 
 COPY --from=ghcr.io/astral-sh/uv:0.10.5 /uv /usr/local/bin/uv
+
+# pip is not used at runtime (dependencies come from uv.lock) and its vendored
+# libraries (msgpack, urllib3...) are flagged by the image scan: remove it.
+RUN pip uninstall -y pip
 
 # System libraries: the only app-specific block of this file.
 # `apt-get upgrade` picks up Debian security fixes newer than the pinned base image.
