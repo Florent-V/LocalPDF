@@ -9,6 +9,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 COPY --from=ghcr.io/astral-sh/uv:0.10.5 /uv /usr/local/bin/uv
 
+# pip is not used at runtime (dependencies come from uv.lock) and its vendored
+# libraries (msgpack, urllib3...) are flagged by the image scan: remove it.
+RUN pip uninstall -y pip
+
 # System libraries: the only app-specific block of this file.
 # `apt-get upgrade` picks up Debian security fixes newer than the pinned base image.
 RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends \

@@ -46,3 +46,11 @@ overrides:
   '@tiptap/suggestion': ^3.31.4
   '@tiptap/vue-3': ^3.31.4
   prosemirror-view: ^1.42.3
+  # Security: transitive build/dev dependencies flagged by `pnpm audit` (parents not
+  # updated yet). Selectors only touch the vulnerable ranges. Remove each line once the
+  # lockfile resolves a fixed version by itself.
+  cross-spawn@<7.1.0: ^7.1.2
+  node-forge@<1.4.4: ^1.4.4
+  tar@<8.0.2: ^8.0.2
+  terser@<5.51.3: ^5.51.3
+  ws@<8.23.0: ^8.23.1
