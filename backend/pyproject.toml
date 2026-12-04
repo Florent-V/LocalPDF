@@ -10,15 +10,15 @@ dependencies = [
     "pydantic-settings==2.16.3",
     "pymupdf==1.28.2",
     "pypdf==6.21.4",
-    "pikepdf==10.18.2",
+    "pikepdf==10.18.3",
     "pdf2docx==0.5.13",
     "pymupdf4llm==0.0.17",
-    "markdown==3.11.3",
+    "markdown==3.11.4",
     "xhtml2pdf==0.2.29",
     "ollama==0.6.3",
-    "openai==3.59.0",
+    "openai==3.60.0",
     "python-magic==0.4.27",
-    "httpx==0.28.1",  # ollama SDK
+    "httpx==0.29.0",  # ollama SDK
     "httpx2==2.16.2",  # openai 3.x, authlib and starlette TestClient use it; app/auth imports it
     "PyJWT[crypto]==2.15.1",
     "authlib==1.9.10",
