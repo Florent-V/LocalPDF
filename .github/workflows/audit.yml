@@ -66,7 +66,9 @@ jobs:
           enable-cache: true
           cache-dependency-glob: ./backend/uv.lock
       - name: Audit (locked runtime dependencies, fails on any known vulnerability)
+        # CVE-2026-137940 (Pillow <= 13.0.0, ImageMath crash): no fixed release yet and
+        # ImageMath is not used here. Remove the --ignore-vuln once Pillow ships a fix.
         working-directory: ./backend
         run: |
           uv export --frozen --no-dev --no-emit-project --no-hashes -o "$RUNNER_TEMP/requirements.txt"
-          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip
+          uvx pip-audit==2.10.1 -r "$RUNNER_TEMP/requirements.txt" --no-deps --disable-pip --ignore-vuln CVE-2026-137940
