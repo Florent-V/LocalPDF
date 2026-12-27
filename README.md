@@ -16,7 +16,7 @@ Pas de compte, pas de cloud tiers, pas de base de données, pas de traçage. Le 
 | Confidentialité | Dépend des CGU du service | Aucune base de données, aucun fichier persistant (voir ci-dessous) |
 | Coût | Freemium, limites, pub | Gratuit, open-source, illimité |
 | Hors-ligne | Impossible | Oui en local (hors fonctions IA distantes) |
-| IA | Rarement proposée | Ollama local, ou clé API perso (OpenAI/Anthropic) |
+| IA | Rarement proposée | Ollama local, ou clé API perso (OpenAI/Anthropic/OpenRouter) |
 
 ### ⚠️ Ce que "privacy-first" veut dire exactement
 
@@ -27,7 +27,7 @@ LocalPDF n'a **pas** de frontend qui traite les PDF dans le navigateur — le tr
   - aucune base de données ne stocke quoi que ce soit ;
   - aucun fichier n'est écrit de façon permanente — traitement en mémoire ou fichier temporaire, supprimé immédiatement après réponse (ou après TTL de 30 min pour les jobs multi-étapes) ;
   - aucune donnée n'est partagée avec un tiers.
-- **Fonctions IA avec OpenAI ou Anthropic** (résumé, traduction, chat) → le **contenu textuel extrait** du PDF est envoyé à l'API du provider choisi (pas le fichier PDF brut). Ce n'est ni local, ni "zéro tiers" — c'est un compromis explicite que vous activez vous-même dans `/parametres`. Choisissez **Ollama** pour rester 100% local même sur les fonctions IA.
+- **Fonctions IA avec OpenAI, Anthropic ou OpenRouter** (résumé, traduction, chat) → le **contenu textuel extrait** du PDF est envoyé à l'API du provider choisi (pas le fichier PDF brut). Ce n'est ni local, ni "zéro tiers" — c'est un compromis explicite que vous activez vous-même dans `/settings`. Choisissez **Ollama** pour rester 100% local même sur les fonctions IA.
 
 En clair : si vous hébergez publiquement cette application, ne présentez pas ça comme "vos fichiers ne quittent jamais votre appareil" à vos utilisateurs — dites plutôt "vos fichiers ne sont jamais stockés ni partagés avec un tiers".
 
@@ -55,8 +55,9 @@ En clair : si vous hébergez publiquement cette application, ne présentez pas �
 
 ### 🤖 Intelligence Artificielle (privacy-first)
 - **Résumé** et **Traduction** du contenu d'un PDF
-- **Chat avec le PDF** via un mini-RAG en mémoire
-- Choix du provider dans `/parametres` : **Ollama** (100% local), **OpenAI** ou **Anthropic**
+- **Chat avec le PDF** : questions indépendantes sur le texte du document (pas d'historique ni de RAG)
+- Résumé, traduction et chat ne lisent que les 12 000 premiers caractères du document
+- Choix du provider dans `/settings` : **Ollama** (100% local), **OpenAI**, **Anthropic** ou **OpenRouter** (ou toute API compatible OpenAI)
 - Aucune clé API stockée côté serveur — elle reste dans votre navigateur
 
 ## Stack technique
@@ -118,7 +119,9 @@ pnpm dev
    ollama pull llama3.1:8b
    ```
 3. Assurez-vous qu'Ollama écoute sur `0.0.0.0:11434` (utile avec Docker).
-4. Dans `/parametres`, choisissez *Ollama* comme provider (URL par défaut : `http://host.docker.internal:11434`).
+4. Dans `/settings`, choisissez *Ollama* comme provider. L'URL est appelée par le **backend**, pas par le navigateur :
+   - `make dev` (backend sur le réseau de l'hôte) : garder `http://localhost:11434`, la valeur par défaut ;
+   - production (backend en conteneur) : `localhost` désigne le conteneur lui-même, indiquer l'adresse de la machine Ollama sur le réseau.
 
 ## Variables d'environnement
 

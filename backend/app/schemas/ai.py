@@ -5,7 +5,7 @@ class AIConfig(BaseModel):
     provider: str = Field(pattern="^(ollama|openai|anthropic|openrouter)$")
     base_url: str | None = None
     api_key: str | None = None
-    model: str
+    model: str = Field(min_length=1)
 
 
 class SummarizeRequest(BaseModel):

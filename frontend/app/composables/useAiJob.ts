@@ -23,8 +23,22 @@ export function useAiJob() {
     return config
   }
 
+  // A new upload replaces the previous job: never leave the old one behind,
+  // or "regenerate" would keep working on the previous file.
+  async function discard() {
+    const previous = job.value
+    job.value = null
+    if (!previous) return
+    try {
+      await api(`/api/v1/ai/jobs/${previous.job_id}`, { method: 'DELETE' })
+    } catch {
+      // Already expired: the server purges jobs by itself.
+    }
+  }
+
   async function create(file: File) {
     loading.value = true
+    await discard()
     try {
       const form = new FormData()
       form.append('file', file)

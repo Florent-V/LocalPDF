@@ -9,6 +9,7 @@ const result = ref('')
 
 async function onUpload() {
   if (!file.value) return
+  result.value = ''
   const created = await create(file.value)
   if (created) await onTranslate()
 }
@@ -28,6 +29,7 @@ async function onTranslate() {
     </h1>
     <p class="mb-6 text-(--ui-text-muted)">
       Traduisez le contenu d'un PDF dans une langue cible.
+      Seuls les 12 000 premiers caractères sont traduits.
     </p>
 
     <FileDropzone
