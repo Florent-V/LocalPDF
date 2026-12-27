@@ -31,6 +31,7 @@ async function sendMessage() {
     </h1>
     <p class="mb-6 text-(--ui-text-muted)">
       Posez des questions sur le contenu d'un PDF.
+      Seuls les 12 000 premiers caractères sont lus, et chaque question est traitée indépendamment.
     </p>
 
     <FileDropzone

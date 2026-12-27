@@ -9,6 +9,7 @@ const result = ref('')
 
 async function onUpload() {
   if (!file.value) return
+  result.value = ''
   const created = await create(file.value)
   if (created) await onSummarize()
 }
@@ -28,6 +29,7 @@ async function onSummarize() {
     </h1>
     <p class="mb-6 text-(--ui-text-muted)">
       Générez un résumé du contenu d'un PDF via un modèle d'IA.
+      Seuls les 12 000 premiers caractères sont analysés.
     </p>
 
     <FileDropzone

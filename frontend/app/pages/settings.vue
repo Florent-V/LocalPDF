@@ -9,7 +9,7 @@ const model = ref('llama3.1:8b')
 const presets = {
   ollama: { baseUrl: 'http://localhost:11434', model: 'llama3.1:8b' },
   openai: { baseUrl: '', model: 'gpt-4o-mini' },
-  anthropic: { baseUrl: '', model: 'claude-sonnet-4-5' },
+  anthropic: { baseUrl: '', model: 'claude-sonnet-5-6' },
   openrouter: { baseUrl: '', model: 'openai/gpt-4o-mini' }
 }
 
@@ -49,7 +49,7 @@ function saveConfig() {
       Paramètres IA
     </h1>
     <p class="mb-6 text-(--ui-text-muted)">
-      Configurez votre provider IA. Les informations restent dans le localStorage de votre navigateur.
+      Configurez votre provider IA. Les informations sont enregistrées dans votre navigateur et envoyées au serveur LocalPDF à chaque demande IA.
     </p>
 
     <div class="max-w-xl space-y-4 rounded-lg border border-(--ui-border) p-6">
@@ -90,7 +90,7 @@ function saveConfig() {
 
       <UFormField
         label="Modèle"
-        :help="provider === 'openrouter' ? 'Voir openrouter.ai/models pour la liste des modèles disponibles (ex: openai/gpt-4o-mini, anthropic/claude-3-5-sonnet, meta-llama/llama-3.1-70b-instruct)' : undefined"
+        :help="provider === 'openrouter' ? 'Voir openrouter.ai/models pour la liste des modèles disponibles (ex: openai/gpt-4o-mini, meta-llama/llama-3.1-70b-instruct)' : undefined"
       >
         <UInput v-model="model" />
       </UFormField>

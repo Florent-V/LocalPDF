@@ -1,4 +1,5 @@
 import shutil
+from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, PlainTextResponse
@@ -19,6 +20,27 @@ def _provider_or_raise(config):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+def _extract_upload(file: UploadFile, ws: Path) -> str:
+    """Markdown of the upload. Only the text is kept: the PDF is removed."""
+    input_path = ws / "input.pdf"
+    with open(input_path, "wb") as out:
+        shutil.copyfileobj(file.file, out)
+    md_text = ai_service.pdf_to_markdown(input_path)
+    input_path.unlink()
+    return md_text
+
+
+def _job_text(job_id: str) -> str:
+    ws = get_job_dir(job_id)
+    if not ws:
+        raise HTTPException(status_code=404, detail="Job introuvable ou expiré.")
+    text_path = ws / "document.md"
+    if not text_path.exists():
+        raise HTTPException(status_code=404, detail="Fichier source introuvable.")
+    with open(text_path, encoding="utf-8") as f:
+        return ai_service.require_text(f.read())
+
+
 @router.post("/pdf-to-markdown")
 @limiter.limit(AI_RATE_LIMIT)
 def pdf_to_markdown(
@@ -27,7 +49,7 @@ def pdf_to_markdown(
     check_upload_size(file)
     validate_pdf_upload(file)
     with job_workspace() as ws:
-        md_text = ai_service.pdf_to_markdown(file.file)
+        md_text = _extract_upload(file, ws)
         output = ws / "document.md"
         output.write_text(md_text, encoding="utf-8")
     background_tasks.add_task(delete_job, ws.name)
@@ -45,11 +67,8 @@ def create_ai_job(request: Request, file: UploadFile):
     check_upload_size(file)
     validate_pdf_upload(file)
     with job_workspace() as ws:
-        input_path = ws / "input.pdf"
-        with open(input_path, "wb") as out:
-            shutil.copyfileobj(file.file, out)
-        with open(input_path, "rb") as f:
-            md_text = ai_service.pdf_to_markdown(f)
+        md_text = _extract_upload(file, ws)
+        (ws / "document.md").write_text(md_text, encoding="utf-8")
         job_id = ws.name
         register_job(ws)
     return {"job_id": job_id, "markdown": md_text}
@@ -58,14 +77,7 @@ def create_ai_job(request: Request, file: UploadFile):
 @router.post("/jobs/{job_id}/summarize")
 @limiter.limit(AI_RATE_LIMIT)
 async def summarize(request: Request, job_id: str, payload: SummarizeRequest):
-    ws = get_job_dir(job_id)
-    if not ws:
-        raise HTTPException(status_code=404, detail="Job introuvable ou expiré.")
-    input_path = ws / "input.pdf"
-    if not input_path.exists():
-        raise HTTPException(status_code=404, detail="Fichier source introuvable.")
-    with open(input_path, "rb") as f:
-        md_text = ai_service.pdf_to_markdown(f)
+    md_text = _job_text(job_id)
     provider = _provider_or_raise(payload.config)
     result = await ai_service.summarize(provider, md_text, payload.language)
     return PlainTextResponse(content=result)
@@ -74,14 +86,7 @@ async def summarize(request: Request, job_id: str, payload: SummarizeRequest):
 @router.post("/jobs/{job_id}/translate")
 @limiter.limit(AI_RATE_LIMIT)
 async def translate(request: Request, job_id: str, payload: TranslateRequest):
-    ws = get_job_dir(job_id)
-    if not ws:
-        raise HTTPException(status_code=404, detail="Job introuvable ou expiré.")
-    input_path = ws / "input.pdf"
-    if not input_path.exists():
-        raise HTTPException(status_code=404, detail="Fichier source introuvable.")
-    with open(input_path, "rb") as f:
-        md_text = ai_service.pdf_to_markdown(f)
+    md_text = _job_text(job_id)
     provider = _provider_or_raise(payload.config)
     result = await ai_service.translate(provider, md_text, payload.target_language)
     return PlainTextResponse(content=result)
@@ -90,16 +95,9 @@ async def translate(request: Request, job_id: str, payload: TranslateRequest):
 @router.post("/jobs/{job_id}/chat")
 @limiter.limit(AI_RATE_LIMIT)
 async def chat(request: Request, job_id: str, payload: ChatRequest):
-    ws = get_job_dir(job_id)
-    if not ws:
-        raise HTTPException(status_code=404, detail="Job introuvable ou expiré.")
-    input_path = ws / "input.pdf"
-    if not input_path.exists():
-        raise HTTPException(status_code=404, detail="Fichier source introuvable.")
-    with open(input_path, "rb") as f:
-        md_text = ai_service.pdf_to_markdown(f)
+    md_text = _job_text(job_id)
     provider = _provider_or_raise(payload.config)
-    result = await ai_service.chat_with_pdf(provider, md_text, payload.question, [])
+    result = await ai_service.chat_with_pdf(provider, md_text, payload.question)
     return PlainTextResponse(content=result)
 
 

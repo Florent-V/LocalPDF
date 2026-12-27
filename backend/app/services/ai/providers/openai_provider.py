@@ -1,7 +1,12 @@
 import openai
 from fastapi import HTTPException
 
-from app.services.ai.providers.base import AIProvider
+from app.services.ai.providers.base import (
+    AIProvider,
+    unreadable_answer,
+    upstream_error,
+    validate_base_url,
+)
 
 
 class OpenAIProvider(AIProvider):
@@ -18,6 +23,8 @@ class OpenAIProvider(AIProvider):
         label: str = "OpenAI",
     ):
         super().__init__(model)
+        if base_url:
+            validate_base_url(base_url)
         self.label = label
         self.client = openai.AsyncOpenAI(api_key=api_key, base_url=base_url)
 
@@ -36,8 +43,10 @@ class OpenAIProvider(AIProvider):
                 detail=f"Impossible de contacter le provider {self.label}.",
             ) from exc
         except openai.APIStatusError as exc:
-            raise HTTPException(
-                status_code=exc.status_code,
-                detail=f"Le provider {self.label} a renvoyé une erreur.",
-            ) from exc
-        return response.choices[0].message.content or ""
+            raise upstream_error(self.label, exc.status_code) from exc
+        except openai.APIError as exc:
+            raise unreadable_answer(self.label) from exc
+        try:
+            return response.choices[0].message.content or ""
+        except (AttributeError, IndexError, TypeError) as exc:
+            raise unreadable_answer(self.label) from exc

@@ -26,7 +26,7 @@ Toutes les fonctionnalités prévues sont implémentées et validées :
 - **Phase 3 — Conversions** : images ↔ PDF, Office → PDF (LibreOffice
   headless), PDF → Word (pdf2docx).
 - **Phase 4 — IA** : architecture provider modulaire (Ollama local / OpenAI /
-  Anthropic), PDF → Markdown, résumé, traduction, chat PDF (RAG basique).
+  Anthropic), PDF → Markdown, résumé, traduction, chat PDF (sans RAG ni historique).
 - **Post-Phase 4** : feature Markdown → PDF ajoutée (commit `a5d01a32` et
   historique associé), avec durcissement sécurité (SSRF/local-file-read
   bloqués via `link_callback`, cap taille fichier 20MB, tests dédiés).
@@ -69,7 +69,7 @@ pdf-tools/
         ├── composables/{useApi,useJobPolling,useAiConfig,usePdfRenderer}.ts
         └── pages/
             ├── index.vue
-            ├── parametres.vue
+            ├── settings.vue
             └── outils/
                 ├── fusionner, diviser, organiser            (Phase 1)
                 ├── pivoter, filigrane, proteger,
@@ -103,7 +103,7 @@ pdf-tools/
 - Librairies PDF : PyMuPDF 1.24.13, pypdf 5.1.0, pikepdf 9.4.0.
 - Conversion : Pillow, pdf2docx 0.5.8, LibreOffice headless, xhtml2pdf
   (markdown→PDF, avec `link_callback` bloquant réseau/fichiers locaux).
-- IA : pymupdf4llm, ollama, openai (SDK unique, compatible OpenAI : OpenAI/Anthropic/OpenRouter/...) ; architecture provider modulaire.
+- IA : pymupdf4llm, API Ollama via httpx, openai (SDK unique, compatible OpenAI : OpenAI/Anthropic/OpenRouter/...) ; architecture provider modulaire.
 - Tests : 20 passés (dont 8 sur `convert.py`, incluant 2 tests sécurité/DoS
   markdown→PDF).
 
@@ -143,6 +143,6 @@ précédemment observé).
 
 ## Notes importantes
 
-- Modèle Ollama par défaut : `llama3.1:8b`, modifiable dans `/parametres`.
+- Modèle Ollama par défaut : `llama3.1:8b`, modifiable dans `/settings`.
 - Les features IA nécessitent un provider configuré (Ollama local ou API
   tierce).
