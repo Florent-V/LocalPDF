@@ -4,23 +4,23 @@ version = "0.1.0"
 description = "LocalPDF backend (FastAPI)"
 requires-python = ">=3.12"
 dependencies = [
-    "fastapi==0.168.3",
+    "fastapi==0.168.5",
     "uvicorn[standard]==0.58.0",
     "python-multipart==0.0.37",
     "pydantic-settings==2.16.4",
     "pymupdf==1.28.2",
     "pypdf==7.4.2",
-    "pikepdf==10.18.5",
+    "pikepdf==10.19.0",
     "pdf2docx==0.5.13",
     "pymupdf4llm==0.0.17",
-    "markdown==3.11.4",
+    "markdown==3.11.5",
     "xhtml2pdf==0.2.29",
-    "openai==3.74.1",
+    "openai==3.76.1",
     "python-magic==0.4.27",
     "httpx==0.29.0",  # Ollama provider
-    "httpx2==2.18.1",  # openai 3.x, authlib and starlette TestClient use it; app/auth imports it
+    "httpx2==2.18.2",  # openai 3.x, authlib and starlette TestClient use it; app/auth imports it
     "PyJWT[crypto]==2.15.1",
-    "authlib==1.9.12",
+    "authlib==1.10.0",
     "slowapi==0.1.10",
 ]
 
